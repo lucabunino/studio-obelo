@@ -101,7 +101,9 @@
 		const params = new URLSearchParams()
 		if (sortVal) params.set('sort', sortVal)
 		filters.forEach(f => params.append('filter', f))
-		return params.toString() ? `?${params.toString()}` : ''
+		// ':' is valid unencoded in a query string; keep `type:slug` readable
+		const search = params.toString().replaceAll('%3A', ':')
+		return search ? `?${search}` : ''
 	}
 
 	function syncFiltersToUrl(filters) {
