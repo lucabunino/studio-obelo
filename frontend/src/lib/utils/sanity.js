@@ -89,7 +89,7 @@ export async function getWork(slug) {
 		ongoing,
 		place->{ title },
 		services[]->{ title },
-		team[]->{ name, surname },
+		team[]->{ _id, name, surname },
 		link,
 		description,
 		blocks[] {

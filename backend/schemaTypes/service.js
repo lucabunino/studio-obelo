@@ -1,4 +1,5 @@
 import {SparkleIcon} from '@sanity/icons/Sparkle'
+import {uniqueSlugAcross} from './fields/uniqueSlugAcross'
 
 export default {
 	name: 'service',
@@ -14,7 +15,7 @@ export default {
 			name: 'slug',
 			type: 'slug',
 			validation: Rule => Rule.required(),
-			options: {source: 'title', maxLength: 96},
+			options: {source: 'title', maxLength: 96, isUnique: uniqueSlugAcross(['service', 'tag'])},
 		},
 	],
 }

@@ -209,6 +209,7 @@
 	
 						.person {
 							display: inline;
+							white-space: nowrap;
 						}
 					}
 				}
@@ -218,6 +219,7 @@
 					.clients {
 						.client {
 							display: inline;
+							white-space: nowrap;
 						}
 					}
 				}

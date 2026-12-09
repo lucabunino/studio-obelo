@@ -73,6 +73,10 @@ main {
 	text-overflow: ellipsis;
 }
 
+.nowrap {
+	white-space: nowrap;
+}
+
 .sr-only {
 	position: absolute;
 	width: 1px;

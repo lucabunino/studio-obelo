@@ -141,7 +141,7 @@
 								{#if work.services?.length}
 									<ul class="services" aria-label="Services">
 										{#each work.services as s, i}
-											<li class="service" style="display:inline">{s.title}{#if i + 1 < work.services.length},&nbsp;{/if}</li>
+											<li class="service" style="display:inline"><span class="nowrap">{s.title}</span>{#if i + 1 < work.services.length}{', '}{/if}</li>
 										{/each}
 									</ul>
 								{/if}
@@ -156,7 +156,7 @@
 									</div>
 								{/if}
 								{#if work.team?.length}
-									<p class="team">Team<br>{work.team.map(p => [p.name, p.surname].filter(Boolean).join(' ')).join(', ')}</p>
+									<p class="team">Team<br>{#each work.team as p, i (p._id)}<span class="nowrap">{[p.name, p.surname].filter(Boolean).join(' ')}</span>{#if i + 1 < work.team.length}{', '}{/if}{/each}</p>
 								{/if}
 							</div>
 							{#if relatedWorks.length}
@@ -197,7 +197,7 @@
 							{#if next.services?.length}
 								<ul class="services" aria-label="Services">
 									{#each next.services as s, i}
-										<li class="service" style="display:inline">{s.title}{#if i + 1 < next.services.length},&nbsp;{/if}</li>
+										<li class="service" style="display:inline"><span class="nowrap">{s.title}</span>{#if i + 1 < next.services.length}{', '}{/if}</li>
 									{/each}
 								</ul>
 							{/if}
@@ -211,7 +211,7 @@
 							{#if work.services?.length}
 								<ul class="services" aria-label="Services">
 									{#each work.services as s, i}
-										<li class="service" style="display:inline">{s.title}{#if i + 1 < work.services.length},&nbsp;{/if}</li>
+										<li class="service" style="display:inline"><span class="nowrap">{s.title}</span>{#if i + 1 < work.services.length}{', '}{/if}</li>
 									{/each}
 								</ul>
 							{/if}
@@ -232,7 +232,7 @@
 												</div>
 											{/if}
 											{#if work.team?.length}
-												<p class="team">Designed by {work.team.map(p => [p.name, p.surname].filter(Boolean).join(' ')).join(', ')}</p>
+												<p class="team">Designed by {#each work.team as p, i (p._id)}<span class="nowrap">{[p.name, p.surname].filter(Boolean).join(' ')}</span>{#if i + 1 < work.team.length}{', '}{/if}{/each}</p>
 											{/if}
 										</div>
 									{/if}

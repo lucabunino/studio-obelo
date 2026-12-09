@@ -26,6 +26,9 @@
 	const STEP = 20
 	const OUT_DURATION = 300
 	const RIPPLE = 10
+	// Rendered as a normal route (hard-load of /works) rather than inside the overlay panel.
+	// On desktop pageInfo always redirects this to the overlay, so it must never paint there.
+	const standalone = !page.state.overlay
 	let loaded = $state(!page.state.overlay)
 	let worksLoaded = $state(!page.state.overlay)
 	let isSorting = $state(false)
@@ -124,7 +127,7 @@
 </script>
 
 {#if loaded}
-	<main>
+	<main class={standalone ? 'standalone' : ''}>
 		<h1 class="sr-only">Works</h1>
 			<div class="content" style:--filterHeight={responsive.isMobile && bottomHeight ? `${bottomHeight}px` : undefined} style:--sorterHeight={responsive.isMobile && sorterHeight ? `${sorterHeight}px` : undefined}>
 				<div class="top">
@@ -206,7 +209,7 @@
 						{/if}
 						{#if !responsive.isMobile || filtersOpen}
 							<div class="filters" transition:slide={{ duration: +timing.overlayDuration }}>
-								{#each data.filters as filter, i (filter.title)}
+								{#each data.filters as filter, i (`${filter.type}-${filter.slug}`)}
 									<button
 										class="filter"
 										data-type={filter.type}
@@ -236,6 +239,14 @@
 	main {
 		height: 100%;
 		width: 100%;
+
+		// Desktop shows /works only as overlay: hide the standalone copy so it can't flash
+		// full-width while the redirect swaps it out (its global outros keep it mounted briefly).
+		&.standalone {
+			@media (orientation: landscape) and (width > #{bp.$md}) {
+				visibility: hidden;
+			}
+		}
 
 		.content {
 			display: flex;
