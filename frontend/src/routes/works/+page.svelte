@@ -2,7 +2,7 @@
 	import { beforeNavigate, goto, preloadData, replaceState } from '$app/navigation'
 	import { page } from '$app/state'
 	import { fade, slide } from 'svelte/transition'
-	import { flushSync } from 'svelte'
+	import { flushSync, untrack } from 'svelte'
 	import { typewriter } from '$lib/utils/typewriter.js'
 	import { onMount, onDestroy } from 'svelte'
 	import Media from '$lib/components/Media.svelte'
@@ -15,12 +15,26 @@
 
 	const responsive = getResponsive()
 	let { data } = $props()
-	let activeFilters = $state(page.url.searchParams.getAll('filter'))
+	// Filter keys are namespaced `type:slug` (service and tag may share a slug).
+	// Legacy bare `?filter=slug` links expand to every filter with that slug.
+	function parseFilters(raw, filters) {
+		const keys = raw.flatMap(f => f.includes(':') ? [f] : filters.filter(x => x.slug === f).map(x => x.key))
+		return [...new Set(keys)]
+	}
+	// In the desktop overlay this mounts right after pushState, when page.url can still be the
+	// underlying route ('/'); the browser location already holds the overlay URL.
+	function initialUrl() {
+		return typeof location !== 'undefined' ? new URL(location.href) : page.url
+	}
+	let activeFilters = $state(untrack(() => parseFilters(initialUrl().searchParams.getAll('filter'), data.filters)))
 	let sort = $derived(data.sort)
 	let filteredWorks = $derived(
 		activeFilters.length === 0 ? data.works : data.works.map(w => {
-			const slugs = [...(w.services ?? []), ...(w.tags ?? [])].map(x => x.slug?.current)
-			return { ...w, inactive: !activeFilters.some(f => slugs.includes(f)) }
+			const keys = [
+				...(w.services ?? []).map(s => `service:${s.slug?.current}`),
+				...(w.tags ?? []).map(t => `tag:${t.slug?.current}`),
+			]
+			return { ...w, inactive: !activeFilters.some(f => keys.includes(f)) }
 		})
 	)
 	const STEP = 20
@@ -96,10 +110,10 @@
 		replaceState(url, { ...page.state })
 	}
 
-	function toggleFilter(slug) {
-		const next = activeFilters.includes(slug)
-			? activeFilters.filter(f => f !== slug)
-			: [...activeFilters, slug]
+	function toggleFilter(key) {
+		const next = activeFilters.includes(key)
+			? activeFilters.filter(f => f !== key)
+			: [...activeFilters, key]
 		syncFiltersToUrl(next)
 	}
 
@@ -199,22 +213,22 @@
 						</div>
 						{#if responsive.isMobile && !filtersOpen && activeFilters.length > 0}
 							<div class="active-summary">
-								{#each activeFilters as slug (slug)}
-									{@const filter = data.filters.find(f => f.slug === slug)}
+								{#each activeFilters as key (key)}
+									{@const filter = data.filters.find(f => f.key === key)}
 									{#if filter}
-										<button use:obelo class="chip" onclick={() => toggleFilter(slug)}>× {filter.title}</button>
+										<button use:obelo class="chip" onclick={() => toggleFilter(key)}>× {filter.title}</button>
 									{/if}
 								{/each}
 							</div>
 						{/if}
 						{#if !responsive.isMobile || filtersOpen}
 							<div class="filters" transition:slide={{ duration: +timing.overlayDuration }}>
-								{#each data.filters as filter, i (`${filter.type}-${filter.slug}`)}
+								{#each data.filters as filter, i (filter.key)}
 									<button
 										class="filter"
 										data-type={filter.type}
-										aria-pressed={activeFilters.includes(filter.slug)}
-										onclick={() => toggleFilter(filter.slug)}
+										aria-pressed={activeFilters.includes(filter.key)}
+										onclick={() => toggleFilter(filter.key)}
 										in:typewriter|global={{ delay: responsive.isMobile ? +timing.overlayDurationMobile :filteredWorks.length*STEP }}
 										out:typewriter|global={{ duration: isMobileSnapshot ? +timing.overlayDurationMobile : +timing.overlayDuration/3, clean: true }}
 									><span use:obelo>{filter.title}</span></button>

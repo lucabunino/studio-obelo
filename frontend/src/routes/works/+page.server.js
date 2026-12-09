@@ -27,8 +27,8 @@ function buildFilters(works) {
 	const services = new Map()
 	const tags = new Map()
 	for (const w of works) {
-		w.services?.forEach(s => { if (s.slug?.current) services.set(s.slug.current, { title: s.title, slug: s.slug.current, type: 'service' }) })
-		w.tags?.forEach(t => { if (t.slug?.current) tags.set(t.slug.current, { title: t.title, slug: t.slug.current, type: 'tag' }) })
+		w.services?.forEach(s => { if (s.slug?.current) services.set(s.slug.current, { title: s.title, slug: s.slug.current, type: 'service', key: `service:${s.slug.current}` }) })
+		w.tags?.forEach(t => { if (t.slug?.current) tags.set(t.slug.current, { title: t.title, slug: t.slug.current, type: 'tag', key: `tag:${t.slug.current}` }) })
 	}
 	return [
 		...[...services.values()].sort((a, b) => a.title.localeCompare(b.title)),
